@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NickMovies.com</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{background:#060606;color:#fff}
+
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 40px;background:#000;position:sticky;top:0;z-index:10}
+header h1{color:#e50914;font-size:28px}
+nav a{color:#fff;margin-left:20px;text-decoration:none;font-weight:bold}
+nav a:hover{color:#e50914}
+
+.hero{height:70vh;background:linear-gradient(to top,#000,rgba(0,0,0,.4)),url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba') center/cover;display:flex;align-items:center;padding:40px}
+.hero h2{font-size:48px;max-width:600px}
+.hero button{margin-top:20px;padding:12px 30px;border:none;border-radius:4px;background:#e50914;color:#fff;font-size:16px;cursor:pointer}
+
+.slider{display:flex;gap:20px;overflow-x:auto;padding:20px 40px;scroll-behavior:smooth}
+.slider::-webkit-scrollbar{display:none}
+.slide{min-width:320px;height:180px;border-radius:12px;overflow:hidden;position:relative}
+.slide img{width:100%;height:100%;object-fit:cover}
+.slide span{position:absolute;bottom:10px;left:10px;font-weight:bold}
+
+.categories{padding:10px 40px}
+.categories button{margin:5px;padding:8px 18px;border:none;border-radius:20px;background:#222;color:#fff;cursor:pointer}
+.categories button:hover{background:#e50914}
+
+.search{padding:20px 40px}
+.search input{width:100%;padding:12px;border:none;border-radius:6px;font-size:16px}
+
+.movies{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px;padding:20px 40px}
+.movie{background:#111;border-radius:10px;overflow:hidden;cursor:pointer;transition:.3s}
+.movie:hover{transform:scale(1.06)}
+.movie img{width:100%;height:260px;object-fit:cover}
+.movie p{text-align:center;padding:10px;font-weight:bold}
+
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);justify-content:center;align-items:center;z-index:20}
+.modal-content{background:#000;padding:20px;border-radius:10px;width:90%;max-width:800px}
+.modal iframe{width:100%;height:450px}
+
+.details{display:none;padding:40px}
+.details img{width:220px;border-radius:10px}
+.details h3{margin-top:20px}
+.details button{margin-top:20px;padding:10px 20px;background:#e50914;border:none;color:#fff;border-radius:4px;cursor:pointer}
+
+footer{text-align:center;padding:20px;background:#000;color:#777;margin-top:40px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>NickMovies</h1>
+<nav>
+<a href="#" onclick="goHome()">Home</a>
+<a href="#">Movies</a>
+<a href="#">Series</a>
+<a href="#">Login</a>
+</nav>
+</header>
+
+<section class="hero" id="home">
+<div>
+<h2>Watch Hollywood Movies & Series Anytime</h2>
+<button onclick="openTrailer()">? Watch Trailer</button>
+</div>
+</section>
+
+<div class="slider">
+<div class="slide"><img src="https://picsum.photos/600/400?1"><span>Trending</span></div>
+<div class="slide"><img src="https://picsum.photos/600/400?2"><span>Action</span></div>
+<div class="slide"><img src="https://picsum.photos/600/400?3"><span>Drama</span></div>
+</div>
+
+<div class="categories">
+<button onclick="filterMovies('all')">All</button>
+<button onclick="filterMovies('action')">Action</button>
+<button onclick="filterMovies('drama')">Drama</button>
+<button onclick="filterMovies('scifi')">Sci-Fi</button>
+</div>
+
+<div class="search">
+<input id="search" placeholder="Search movies..." onkeyup="searchMovies()">
+</div>
+
+<div class="movies" id="movieList">
+<div class="movie action" onclick="openDetails('Action Hero','https://picsum.photos/300/450?4')"><img src="https://picsum.photos/300/450?4"><p>Action Hero</p></div>
+<div class="movie drama" onclick="openDetails('Dark Night','https://picsum.photos/300/450?5')"><img src="https://picsum.photos/300/450?5"><p>Dark Night</p></div>
+<div class="movie scifi" onclick="openDetails('Future City','https://picsum.photos/300/450?6')"><img src="https://picsum.photos/300/450?6"><p>Future City</p></div>
+</div>
+
+<div class="details" id="details">
+<img id="detailsImg">
+<h3 id="detailsTitle"></h3>
+<p>High quality Hollywood movie streaming experience.</p>
+<button onclick="openTrailer()">? Play Trailer</button>
+</div>
+
+<div class="modal" id="trailerModal" onclick="closeTrailer()">
+<div class="modal-content" onclick="event.stopPropagation()">
+<iframe src="https://www.youtube.com/embed/EXeTwQWrcwY" allowfullscreen></iframe>
+</div>
+</div>
+
+<footer>© 2025 NickMovies.com – All Rights Reserved</footer>
+
+<script>
+function openTrailer(){document.getElementById('trailerModal').style.display='flex'}
+function closeTrailer(){document.getElementById('trailerModal').style.display='none'}
+
+function searchMovies(){
+let v=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.movie').forEach(m=>{m.style.display=m.innerText.toLowerCase().includes(v)?'block':'none'})}
+
+function filterMovies(cat){
+document.querySelectorAll('.movie').forEach(m=>{m.style.display=(cat==='all'||m.classList.contains(cat))?'block':'none'})}
+
+function openDetails(title,img){
+document.getElementById('home').style.display='none';
+document.getElementById('movieList').style.display='none';
+document.getElementById('details').style.display='block';
+document.getElementById('detailsTitle').innerText=title;
+document.getElementById('detailsImg').src=img}
+
+function goHome(){location.reload()}
+</script>
+
+</body>
+</html>
